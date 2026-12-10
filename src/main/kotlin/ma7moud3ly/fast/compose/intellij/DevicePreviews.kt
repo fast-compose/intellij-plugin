@@ -77,14 +77,21 @@ import ma7moud3ly.fast.compose.ui.previews
  * Every preview of [code]'s file, from the engine's `previews`: one per `@Preview`, one per `@Preview` of a
  * multi-preview annotation (e.g. `@PreviewLightDark` or the project's own), and one per value of a `@PreviewParameter`
  * provider. Null while the file has no parsed program, e.g. while loading or with parse errors. Read with an
- * interpreter of its own, using [externals] for library code in providers; a failing provider is skipped.
+ * interpreter of its own, using [externals] for library code in providers; a failing provider is skipped and logged in
+ * [ComposeCode.logs].
  */
 @Composable
 fun rememberPreviews(code: ComposeCode, registry: Registry, externals: ExternalResolver?): List<PreviewEntry>? {
     val program = code.program ?: return null
     val dependencies = code.dependencies
     return remember(program, dependencies, registry, externals) {
-        val reader = Interpreter(program, registry, dependencies = dependencies, externals = externals)
+        val reader = Interpreter(
+            program,
+            registry,
+            onError = { code.logError(it) },
+            dependencies = dependencies,
+            externals = externals,
+        )
         runCatching { reader.previews(program) }.getOrDefault(emptyList())
     }
 }
