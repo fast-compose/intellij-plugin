@@ -4,7 +4,7 @@ Each version's section is the plugin's change notes on the JetBrains Marketplace
 
 ## 0.4.0
 
-- Fast Compose 0.4.0: Kotlin 2.5 (name-based destructuring, value classes, companion blocks), Compose 1.13 and Material 3 1.13 (Expressive components, carousels, time and date range pickers, `SwipeToDismissBox`, `FlexBox`, `Grid`), focus, drag and drop and marquee modifiers, SVG images, Google Fonts, and many fixes from real projects.
+- Fast Compose 0.4.1: Kotlin 2.5 (name-based destructuring, value classes, companion blocks), Compose 1.13 and Material 3 1.13 (Expressive components, carousels, time and date range pickers, `SwipeToDismissBox`, `FlexBox`, `Grid`), focus, drag and drop and marquee modifiers, SVG images, Google Fonts, sounds with `rememberSound` (WAV and MP3), and many fixes from real projects.
 - Built with Kotlin 2.5, Compose Multiplatform 1.13, Material 3 1.13 and Coil 3.7.
 - Errors while listing previews, e.g. a failing `@PreviewParameter` provider or an invalid `@Preview` argument, show in the logs instead of the preview silently disappearing.
 - Fast Compose and plugin versions shown in the Report Issue menus and when no file is open.
