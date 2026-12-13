@@ -1,5 +1,6 @@
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.kotlinJvm)
@@ -36,6 +37,8 @@ kotlin {
         // Interface default methods stay in the interfaces, so classes implementing platform interfaces, such as
         // ToolWindowFactory, don't get compiler-generated overrides of their experimental default methods.
         jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+        // Only the Kotlin API of the IDE's standard library: 2.3.20 in 2026.1 (pluginSinceBuild 261).
+        apiVersion = KotlinVersion.KOTLIN_2_3
     }
 }
 
