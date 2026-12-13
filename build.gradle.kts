@@ -80,8 +80,8 @@ configurations.runtimeClasspath {
 }
 
 tasks.processResources {
-    // Plugin and engine versions shown in issue reports.
-    val versions = mapOf("pluginVersion" to version.toString(), "engineVersion" to libs.versions.fastCompose.get())
+    // The plugin's version, shown in the tool window and in issue reports.
+    val versions = mapOf("pluginVersion" to version.toString())
     inputs.properties(versions)
     filesMatching("fast-compose-versions.properties") { expand(versions) }
 }

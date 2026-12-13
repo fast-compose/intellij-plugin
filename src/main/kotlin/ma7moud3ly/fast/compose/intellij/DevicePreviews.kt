@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -285,6 +286,12 @@ private fun DeviceBarRow(
         Box {
             IconBarButton(BarIcons.Feedback, "Report Issue") { reporting = true }
             DropdownMenu(expanded = reporting, onDismissRequest = { reporting = false }) {
+                DropdownMenuItem(
+                    text = { Text(versionsLabel, style = MaterialTheme.typography.bodySmall) },
+                    onClick = {},
+                    enabled = false,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ReportIssueTarget.entries.forEach {
                     DropdownMenuItem(
                         text = { Text(it.title, style = MaterialTheme.typography.bodySmall) },
