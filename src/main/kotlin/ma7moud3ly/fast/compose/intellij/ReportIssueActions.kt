@@ -6,8 +6,11 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.project.DumbAwareAction
+import com.intellij.openapi.actionSystem.ActionUpdateThread
+import com.intellij.openapi.actionSystem.Separator
 import java.net.URLEncoder
 import java.util.Properties
+import ma7moud3ly.fast.compose.FastComposeInfo
 
 /** Where an issue is reported: the Fast Compose engine or this plugin. */
 enum class ReportIssueTarget(val title: String, val description: String, val repository: String) {
@@ -23,15 +26,38 @@ enum class ReportIssueTarget(val title: String, val description: String, val rep
     ),
 }
 
+/** This plugin's version, e.g. `0.4.0`, written into `fast-compose-versions.properties` by the build. */
+private val pluginVersion: String by lazy {
+    val properties = Properties()
+    ReportIssueTarget::class.java.getResourceAsStream("/fast-compose-versions.properties")?.use { properties.load(it) }
+    properties.getProperty("pluginVersion") ?: "unknown"
+}
+
+/** The engine and plugin versions, e.g. "Fast Compose 0.4.0 · Plugin 0.4.0", shown in the tool window. */
+val versionsLabel: String get() = "Fast Compose ${FastComposeInfo.VERSION} · Plugin $pluginVersion"
+
 /**
- * "Report Issue" menu: opens a new GitHub issue, prefilled with a template and the plugin, engine, IDE and OS
- * versions. No code or file contents are sent; the reporter adds what they choose.
+ * "Report Issue" menu: the versions in use, then items that open a new GitHub issue, prefilled with a template and the
+ * plugin, engine, IDE and OS versions. No code or file contents are sent; the reporter adds what they choose.
  */
 class ReportIssueGroup : DefaultActionGroup("Report Issue", true) {
     init {
         templatePresentation.icon = AllIcons.Actions.Report
+        add(VersionsAction())
+        add(Separator.getInstance())
         ReportIssueTarget.entries.forEach { add(ReportIssueAction(it)) }
     }
+}
+
+/** A disabled item showing [versionsLabel]. */
+private class VersionsAction : DumbAwareAction(versionsLabel) {
+    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
+
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabled = false
+    }
+
+    override fun actionPerformed(e: AnActionEvent) = Unit
 }
 
 private class ReportIssueAction(private val target: ReportIssueTarget) :
@@ -60,8 +86,8 @@ private fun issueBody(): String {
         |```
         |
         |**Environment**
-        |- Fast Compose Preview: ${versions.getProperty("pluginVersion") ?: "unknown"}
-        |- Fast Compose engine: ${versions.getProperty("engineVersion") ?: "unknown"}
+        |- Fast Compose Preview: $pluginVersion
+        |- Fast Compose engine: ${FastComposeInfo.VERSION}
         |- IDE: ${app.fullApplicationName} (${app.build.asString()})
         |- OS: ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")})
         |- Java: ${System.getProperty("java.runtime.version")}
@@ -69,10 +95,3 @@ private fun issueBody(): String {
 }
 
 private fun encode(text: String) = URLEncoder.encode(text, Charsets.UTF_8)
-
-/** Plugin and engine versions, written into `fast-compose-versions.properties` by the build. */
-private val versions: Properties by lazy {
-    Properties().apply {
-        ReportIssueTarget::class.java.getResourceAsStream("/fast-compose-versions.properties")?.use { load(it) }
-    }
-}

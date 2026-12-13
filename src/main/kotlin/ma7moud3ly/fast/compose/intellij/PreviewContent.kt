@@ -3,6 +3,7 @@ package ma7moud3ly.fast.compose.intellij
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -138,7 +139,18 @@ fun PreviewContent(state: PreviewState, onOpen: (file: String?, line: Int) -> Un
         Surface(Modifier.fillMaxSize()) {
             val path = state.path
             if (path == null) {
-                Message("Open a Kotlin file with @Preview functions", Modifier.fillMaxSize())
+                Column(
+                    Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text("Open a Kotlin file with @Preview functions", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        versionsLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             } else {
                 Column(Modifier.fillMaxSize()) {
                     if (state.isIndexing && state.hasPreviews == true) {

@@ -24,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -77,14 +79,21 @@ import ma7moud3ly.fast.compose.ui.previews
  * Every preview of [code]'s file, from the engine's `previews`: one per `@Preview`, one per `@Preview` of a
  * multi-preview annotation (e.g. `@PreviewLightDark` or the project's own), and one per value of a `@PreviewParameter`
  * provider. Null while the file has no parsed program, e.g. while loading or with parse errors. Read with an
- * interpreter of its own, using [externals] for library code in providers; a failing provider is skipped.
+ * interpreter of its own, using [externals] for library code in providers; a failing provider is skipped and logged in
+ * [ComposeCode.logs].
  */
 @Composable
 fun rememberPreviews(code: ComposeCode, registry: Registry, externals: ExternalResolver?): List<PreviewEntry>? {
     val program = code.program ?: return null
     val dependencies = code.dependencies
     return remember(program, dependencies, registry, externals) {
-        val reader = Interpreter(program, registry, dependencies = dependencies, externals = externals)
+        val reader = Interpreter(
+            program,
+            registry,
+            onError = { code.logError(it) },
+            dependencies = dependencies,
+            externals = externals,
+        )
         runCatching { reader.previews(program) }.getOrDefault(emptyList())
     }
 }
@@ -278,6 +287,12 @@ private fun DeviceBarRow(
         Box {
             IconBarButton(BarIcons.Feedback, "Report Issue") { reporting = true }
             DropdownMenu(expanded = reporting, onDismissRequest = { reporting = false }) {
+                DropdownMenuItem(
+                    text = { Text(versionsLabel, style = MaterialTheme.typography.bodySmall) },
+                    onClick = {},
+                    enabled = false,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ReportIssueTarget.entries.forEach {
                     DropdownMenuItem(
                         text = { Text(it.title, style = MaterialTheme.typography.bodySmall) },
@@ -357,6 +372,7 @@ private fun BarButton(
 }
 
 /** An [icon] button of the bar, with [label] as its tooltip on hover. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun IconBarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     TooltipBox(

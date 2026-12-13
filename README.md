@@ -53,8 +53,9 @@ Then open a Kotlin file with preview functions and click **Fast Compose Preview*
   - **Refresh Preview** rebuilds the preview, reading the file, the files it uses and its resources again.
   - **Open Preview in Window** moves the preview to its own window, which can be dragged to a second display; the
     window's own Dock button moves it back. The IDE remembers the mode and position.
-  - **Report Issue** opens a new GitHub issue for the Fast Compose engine (rendering, unsupported APIs, errors) or the
-    plugin, prefilled with the plugin, engine, IDE and OS versions. No code is sent.
+  - **Report Issue** shows the Fast Compose and plugin versions, and opens a new GitHub issue for the Fast Compose
+    engine (rendering, unsupported APIs, errors) or the plugin, prefilled with the plugin, engine, IDE and OS versions.
+    No code is sent. The same versions show under the message when no file is open.
 - Crashes never leave an empty panel: an exception Compose throws while composing, measuring or drawing a preview is
   shown in the logs (`ComposeCode.reportCrash`) in a new panel that skips rendering previews, so it can't crash again,
   until the file is edited, Refresh is pressed or another file is opened. If that panel crashes too, the error shows
